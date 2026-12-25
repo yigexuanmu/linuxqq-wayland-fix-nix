@@ -29,14 +29,19 @@
         else
           "unstable";
 
-      # nixpkgs 的 pkgs.qq 是 unfree。只有在 nixpkgs 允许 unfree 时才引用它，
-      # 否则 packages / overlays 在默认 nixpkgs 上会直接求值报错。
-      # 不允许时 packages.default 不带 QQ，启动器会退回自己的查找顺序：
-      # $QQ_WAYLAND_FIX_QQ → PATH 里的 linuxqq → /opt/QQ/qq。
+      # QQ 是 unfree。这里打包一份替代 nixpkgs 的实现（nix/qq.nix）：
+      # 官方最新版 Linux QQ + LiteLoaderQQNT + 琉璃主题，同名的 qq。
+      mkQQ = pkgs: (pkgs.callPackage ./nix/qq.nix { }) { };
+
+      # 只有在 nixpkgs 允许 unfree 时才引用 QQ，否则 packages / overlays 在默认
+      # nixpkgs 上会直接求值报错。不允许时 packages.default 不带 QQ，启动器会退回
+      # 自己的查找顺序：$QQ_WAYLAND_FIX_QQ → PATH 里的 linuxqq → /opt/QQ/qq。
       #
       # 注意 flake 的 nixpkgs 会读 ~/.config/nixpkgs/config.nix，所以
       # { allowUnfree = true; } 写在那里可以让 packages.default 也带上 QQ。
-      defaultQQ = pkgs: if pkgs.config.allowUnfree or false then pkgs.qq else null;
+      # 模块（nixosModules / homeModules）的 qq 选项默认也用它：只写一行
+      # programs.linuxqq-wayland-fix.enable = true 就会自动装好 QQ 与这些组件。
+      defaultQQ = pkgs: if pkgs.config.allowUnfree or false then mkQQ pkgs else null;
 
       # overrides 让 NixOS 模块把它自己的 qq 选项透传进来（模块那边用的是你系统的
       # pkgs，尊重你的 nixpkgs.config）。
@@ -65,10 +70,19 @@
       packages = perSystem (pkgs: {
         default = mkPackage { inherit pkgs; };
         linuxqq-wayland-fix = mkPackage { inherit pkgs; };
+        qq = mkQQ pkgs;
       });
 
+      # 直接代替 nixpkgs 里的 qq（同名属性，最新版 QQ + LiteLoader + 琉璃主题），
+      # 同时提供 linuxqq-wayland-fix。模块的 qq 默认值也是这份包，单写
+      # programs.linuxqq-wayland-fix.enable = true 即可，不需要 overlay。
       overlays.default = final: _prev: {
+        qq = mkQQ final;
         linuxqq-wayland-fix = mkPackage { pkgs = final; };
+      };
+
+      overlays.qq = final: _prev: {
+        qq = mkQQ final;
       };
 
       nixosModules = {

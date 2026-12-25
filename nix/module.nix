@@ -32,15 +32,18 @@ in
     qq = lib.mkOption {
       type = lib.types.nullOr lib.types.package;
       default = defaultQQ pkgs;
-      defaultText = lib.literalExpression "(if pkgs.config.allowUnfree then pkgs.qq else null)";
+      defaultText = lib.literalExpression "(if pkgs.config.allowUnfree then <nix/qq.nix：最新版 QQ + LiteLoaderQQNT + 琉璃主题> else null)";
       description = ''
-        被修复的 QQ，即 nixpkgs 的 {option}`pkgs.qq`（unfree 许可，需要
-        `nixpkgs.config.allowUnfree = true`）。它的路径会被写进启动器的
+        被修复的 QQ（unfree 许可，需要 `nixpkgs.config.allowUnfree = true`）。
+        默认是仓库 `nix/qq.nix` 打好的包：官方最新版 Linux QQ + LiteLoaderQQNT
+        + 琉璃主题，所以只写 `programs.linuxqq-wayland-fix.enable = true`
+        就会把 QQ 和这些组件一起装好。它的路径会被写进启动器的
         `QQ_WAYLAND_FIX_QQ`，并装进 {option}`environment.systemPackages`
-        —— 原生 QQ 的菜单项和 `Icon=qq` 用的图标都来自它。
+        —— QQ 的菜单项和 `Icon=qq` 用的图标都来自它。
 
-        设为 `null` 时不安装 QQ，启动器退回自己在 PATH 里找 `linuxqq` 或 `qq`
-        （或者 `/opt/QQ/qq`），或者读你设置的 `QQ_WAYLAND_FIX_QQ`。
+        想用 nixpkgs 原版 QQ 可设 `qq = pkgs.qq`；设为 `null` 时不安装 QQ，
+        启动器退回自己在 PATH 里找 `linuxqq` 或 `qq`（或者 `/opt/QQ/qq`），
+        或者读你设置的 `QQ_WAYLAND_FIX_QQ`。
       '';
     };
   };

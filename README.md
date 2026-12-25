@@ -201,7 +201,19 @@ QQ 本体需另外安装（[官方下载](https://im.qq.com/linuxqq/)）。
   }
   ```
   
-  `enable = true` 会装好修复包和 `pkgs.qq`，并把 QQ 的路径告诉启动器；之后从应用菜单打开「**QQ（Wayland修复版）**」即可，自检用 `linuxqq-wayland-fix --doctor`。只想装修复包：`programs.linuxqq-wayland-fix.qq = null`。
+  `enable = true` 会装好修复包和 QQ，并把 QQ 的路径告诉启动器；之后从应用菜单打开「**QQ（Wayland修复版）**」即可，自检用 `linuxqq-wayland-fix --doctor`。
+
+  QQ 默认由本仓库的 `nix/qq.nix` 打包：仓库钉住的官方最新版 Linux QQ（当前 3.2.36-2026-12-16）+ LiteLoaderQQNT + 琉璃主题，所以只需要 `programs.linuxqq-wayland-fix.enable = true` 这一行，不用加别的选项或 overlay。启动时会把琉璃主题同步到 `$LITELOADERQQNT_PROFILE/plugins/liuli-dsh-theme`（默认 `~/.local/share/LiteLoaderQQNT`）。想用 nixpkgs 原版 QQ 设 `programs.linuxqq-wayland-fix.qq = pkgs.qq`，只想装修复包设 `programs.linuxqq-wayland-fix.qq = null`。
+
+  不想用模块时，包输出里也有单独的 `qq`，`overlays.qq` 会把 nixpkgs 的 `qq` 同名替换成它（`overlays.default` 还会同时提供 `linuxqq-wayland-fix`）：
+
+  ```bash
+  NIXPKGS_ALLOW_UNFREE=1 nix build github:yigexuanmu/linuxqq-wayland-fix-nix#qq
+  ```
+
+  ```nix
+  nixpkgs.overlays = [ linuxqq-wayland-fix.overlays.qq ];
+  ```
 
   Home Manager 用户用 `homeModules.default`，选项和上面完全一样，只是包装进用户 profile：
 
